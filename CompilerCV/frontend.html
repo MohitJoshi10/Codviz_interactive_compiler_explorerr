@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CodeViz Educational Compiler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        textarea { 
+            width: 100%; 
+            height: 200px; 
+            font-family: 'Courier New', monospace; 
+            font-size: 14px; 
+            margin-bottom: 20px; 
+            border-radius: 10px; 
+            border: 2px solid #e1e5e9;
+            padding: 15px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .compile-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        button { 
+            padding: 12px 30px; 
+            font-size: 16px; 
+            border-radius: 25px; 
+            border: none; 
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white; 
+            cursor: pointer; 
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled { 
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .tabs { 
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tab-btn { 
+            background: #ecf0f1; 
+            color: #2c3e50; 
+            border: none; 
+            padding: 15px 25px; 
+            cursor: pointer; 
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .tab-btn:hover {
+            background: #d5dbdb;
+        }
+        
+        .tab-btn.active { 
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .tab-content { 
+            background: white;
+            border: none;
+            padding: 25px;
+            min-height: 300px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .output { 
+            white-space: pre-wrap; 
+            font-family: 'Courier New', monospace; 
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .tab-header {
+            display: flex;
+            background: #ecf0f1;
+        }
+        
+        #astimg {
+            text-align: center;
+            background: white;
+        }
+        
+        #astimg img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 2px solid #e1e5e9;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>CodeViz Educational Compiler</h1>
+    <p>Educational Compiler with Visual AST Representation</p>
+</div>
+
+<div class="container">
+    <textarea id="code" placeholder="Enter your code here...&#10;&#10;Example:&#10;x = 5;&#10;y = x + 2;&#10;if (y > 5) {&#10;    z = y * 2;&#10;} else {&#10;    z = 0;&#10;}&#10;while (z < 20) {&#10;    z = z + 1;&#10;}"></textarea>
+    
+    <div class="compile-section">
+        <button id="compileBtn">🚀 Compile & Execute</button>
+        <div class="loading" id="loading">Compiling...</div>
+        <div class="success-message" id="success" style="display:none">✅ Compilation successful!</div>
+        <div class="error-message" id="error" style="display:none">❌ Compilation failed!</div>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab-header">
+            <button class="tab-btn active" data-tab="tokens">Tokens</button>
+            <button class="tab-btn" data-tab="ast">AST</button>
+            <button class="tab-btn" data-tab="semantics">Semantics</button>
+            <button class="tab-btn" data-tab="tac">TAC</button>
+            <button class="tab-btn" data-tab="exec">Execution</button>
+            <button class="tab-btn" data-tab="dot">DOT</button>
+            <button class="tab-btn" data-tab="astimg">AST Image</button>
+            <button class="tab-btn" data-tab="symtab">Symbol Table</button>
+        </div>
+        <div id="tokens" class="tab-content output"></div>
+        <div id="ast" class="tab-content output" style="display:none"></div>
+        <div id="semantics" class="tab-content output" style="display:none"></div>
+        <div id="tac" class="tab-content output" style="display:none"></div>
+        <div id="exec" class="tab-content output" style="display:none"></div>
+        <div id="dot" class="tab-content output" style="display:none"></div>
+        <div id="astimg" class="tab-content" style="display:none"></div>
+        <div id="symtab" class="tab-content output" style="display:none"></div>
+    </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.tab-btn');
+const contents = document.querySelectorAll('.tab-content');
+
+tabs.forEach(tab => {
+    tab.onclick = () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        contents.forEach(c => c.style.display = 'none');
+        document.getElementById(tab.dataset.tab).style.display = '';
+    };
+});
+
+document.getElementById('compileBtn').onclick = async function() {
+    const code = document.getElementById('code').value;
+    const loading = document.getElementById('loading');
+    const success = document.getElementById('success');
+    const error = document.getElementById('error');
+    
+    this.disabled = true;
+    loading.style.display = 'block';
+    success.style.display = 'none';
+    error.style.display = 'none';
+    
+    try {
+        const resp = await fetch('http://localhost:5000/compile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+        });
+        
+        const data = await resp.json();
+        
+        document.getElementById('tokens').textContent = data.tokens || 'No tokens found.';
+        document.getElementById('ast').textContent = data.ast || 'No AST generated.';
+        document.getElementById('semantics').textContent = data.semantics || 'No semantic analysis performed.';
+        document.getElementById('tac').textContent = data.tac || 'No TAC generated.';
+        document.getElementById('exec').textContent = data.exec || 'No execution results.';
+        document.getElementById('dot').textContent = data.dot || 'No DOT representation.';
+        document.getElementById('symtab').textContent = data.symtab || 'No symbol table.';
+        
+        // Fetch and display AST image
+        const astimgDiv = document.getElementById('astimg');
+        astimgDiv.innerHTML = '';
+        try {
+            const imgResp = await fetch('http://localhost:5000/ast_image');
+            if (imgResp.ok) {
+                const blob = await imgResp.blob();
+                const url = URL.createObjectURL(blob);
+                astimgDiv.innerHTML = `<img src="${url}" alt="AST Image" style="max-width:100%;border-radius:10px;box-shadow:0 5px 20px rgba(0,0,0,0.1);border:2px solid #e1e5e9;">`;
+            } else {
+                astimgDiv.innerHTML = '<div class="output">AST image not found.</div>';
+            }
+        } catch (e) {
+            astimgDiv.innerHTML = '<div class="output">Error loading AST image.</div>';
+        }
+        
+        success.style.display = 'block';
+    } catch (e) {
+        error.style.display = 'block';
+        console.error('Compilation error:', e);
+    } finally {
+        this.disabled = false;
+        loading.style.display = 'none';
+    }
+};
+</script>
+</body>
+</html> 

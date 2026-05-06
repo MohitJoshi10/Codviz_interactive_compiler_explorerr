@@ -1,0 +1,10 @@
+x = 5
+HALT
+y = 10
+HALT
+HALT
+t2 = x + y
+result = t2
+HALT
+HALT
+HALT
